@@ -1,26 +1,587 @@
 @import "tailwindcss";
 
+/* Use a class on <html> ("dark") instead of the OS setting.
+   The ThemeProvider + inline script in layout.js control this class. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------
+   Design tokens — Light mode
+   Warm ivory paper, espresso text, golden-amber accents.
+   ------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --bg: #fffcf2;
+  --bg-soft: #fff8e2;
+  --surface: #ffffff;
+  --surface-2: #fffbd6;
+  --surface-3: #fff4c0;
+  --border: #efe2bd;
+  --border-strong: #e1cf9b;
+  --text: #1c170d;
+  --text-soft: #463c2c;
+  --muted: #7c7059;
+
+  --brand: #cc8c05;
+  --brand-strong: #8f5f00;
+  --accent: #eca611;
+  --gold: #fdcb23;
+  --lemon: #fff36a;
+  --soft-lemon: #fffeaf;
+  --ivory: #fffbd6;
+
+  --ring: rgba(204, 140, 5, 0.3);
+  --grid-line: rgba(204, 140, 5, 0.08);
+  --shadow-card: 0 1px 2px rgba(56, 38, 4, 0.04),
+    0 18px 40px -24px rgba(90, 62, 8, 0.22);
+  --shadow-lift: 0 2px 4px rgba(56, 38, 4, 0.05),
+    0 28px 60px -26px rgba(120, 82, 8, 0.38);
+  --shadow-glow: 0 18px 50px -18px rgba(236, 166, 17, 0.55);
+  --nav-bg: rgba(255, 252, 242, 0.82);
+  --hero-panel: linear-gradient(150deg, #fff7d1 0%, #fffbd6 38%, #fffeaf 100%);
+  --hero-glow-1: rgba(253, 203, 35, 0.45);
+  --hero-glow-2: rgba(255, 243, 106, 0.55);
 }
 
+/* ------------------------------------------------------------
+   Design tokens — Dark mode
+   Espresso black, warm gold, soft ivory text.
+   ------------------------------------------------------------ */
+.dark {
+  color-scheme: dark;
+
+  --bg: #0c0a06;
+  --bg-soft: #110e08;
+  --surface: #16120a;
+  --surface-2: #1d170c;
+  --surface-3: #261e0f;
+  --border: #2c2413;
+  --border-strong: #3e321a;
+  --text: #fbf4e3;
+  --text-soft: #e7dbc2;
+  --muted: #a3947a;
+
+  --brand: #eca611;
+  --brand-strong: #fdcb23;
+  --accent: #fdcb23;
+  --gold: #fdcb23;
+  --lemon: #fff36a;
+  --soft-lemon: #fffeaf;
+  --ivory: #fffbd6;
+
+  --ring: rgba(253, 203, 35, 0.28);
+  --grid-line: rgba(253, 203, 35, 0.06);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 18px 40px -24px rgba(0, 0, 0, 0.7);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.5),
+    0 30px 60px -24px rgba(0, 0, 0, 0.85);
+  --shadow-glow: 0 18px 50px -18px rgba(236, 166, 17, 0.35);
+  --nav-bg: rgba(12, 10, 6, 0.8);
+  --hero-panel: linear-gradient(150deg, #1d160a 0%, #171208 45%, #221a0b 100%);
+  --hero-glow-1: rgba(204, 140, 5, 0.22);
+  --hero-glow-2: rgba(255, 243, 106, 0.12);
+}
+
+/* Map the CSS variables to Tailwind color names:
+   bg-surface, text-muted, border-border, bg-brand, font-display, ... */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-soft: var(--text-soft);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-accent: var(--accent);
+  --color-gold: var(--gold);
+  --color-lemon: var(--lemon);
+  --color-soft: var(--soft-lemon);
+  --color-ivory: var(--ivory);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-glow: var(--shadow-glow);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ------------------------------------------------------------
+   Base
+   ------------------------------------------------------------ */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: #1c170d;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
+  /* Nicer scrollbars in dark/light */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+    border: 2px solid var(--bg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------
+   Reusable components
+   ------------------------------------------------------------ */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .card {
+    @apply rounded-3xl border border-border bg-surface shadow-card;
+  }
+
+  .card-soft {
+    @apply rounded-3xl border border-border bg-surface-2/60;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-lift;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-brand-strong;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-semibold leading-[1.1] tracking-tight text-text sm:text-4xl lg:text-[2.75rem];
+  }
+
+  .section-lead {
+    @apply mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg;
+  }
+
+  .text-gradient {
+    background-image: linear-gradient(120deg, #8f5f00 0%, #cc8c05 45%, #b37900 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .dark .text-gradient {
+    background-image: linear-gradient(120deg, #fdcb23 0%, #fff36a 60%, #fdcb23 100%);
+  }
+
+  /* Buttons ------------------------------------------------ */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold leading-none transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[var(--ring)] disabled:pointer-events-none disabled:opacity-55 active:scale-[0.98];
+  }
+
+  .btn-primary {
+    background-image: linear-gradient(135deg, #cc8c05 0%, #eca611 52%, #fdcb23 100%);
+    color: #1f1707;
+    box-shadow: 0 12px 26px -12px rgba(204, 140, 5, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 18px 34px -14px rgba(204, 140, 5, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    filter: brightness(1.04);
+  }
+
+  .btn-dark {
+    @apply bg-text text-bg hover:-translate-y-0.5;
+    box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.55);
+  }
+
+  .btn-outline {
+    @apply border border-border-strong bg-transparent text-text hover:-translate-y-0.5 hover:border-brand hover:bg-surface-2 hover:text-brand-strong;
+  }
+
+  .btn-soft {
+    @apply bg-surface-2 text-text hover:-translate-y-0.5 hover:bg-surface-3;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-text-soft hover:bg-surface-2 hover:text-text;
+  }
+
+  .btn-danger {
+    @apply bg-rose-600 text-white hover:-translate-y-0.5 hover:bg-rose-700;
+    box-shadow: 0 12px 26px -14px rgba(225, 29, 72, 0.6);
+  }
+
+  .btn-success {
+    @apply bg-emerald-600 text-white hover:-translate-y-0.5 hover:bg-emerald-700;
+    box-shadow: 0 12px 26px -14px rgba(5, 150, 105, 0.6);
+  }
+
+  .btn-sm {
+    @apply px-3.5 py-2 text-xs;
+  }
+
+  .btn-lg {
+    @apply px-7 py-4 text-[15px];
+  }
+
+  .icon-btn {
+    @apply inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/70 text-text-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-brand hover:text-brand-strong focus-visible:ring-4 focus-visible:ring-[var(--ring)];
+  }
+
+  /* Forms -------------------------------------------------- */
+  .label {
+    @apply mb-1.5 block text-[13px] font-semibold text-text-soft;
+  }
+
+  .input {
+    @apply w-full rounded-2xl border border-border bg-surface px-4 py-3 text-sm text-text placeholder:text-muted/70 transition-all duration-200 focus:border-brand focus:outline-none focus:ring-4 focus:ring-[var(--ring)] disabled:opacity-60;
+  }
+
+  .input-error {
+    @apply border-rose-500 focus:border-rose-500 focus:ring-rose-500/20;
+  }
+
+  .field-error {
+    @apply mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400;
+  }
+
+  .select {
+    /* Same look as .input (written out again because Tailwind v4 does not
+       let one component class @apply another custom component class). */
+    @apply w-full cursor-pointer appearance-none rounded-2xl border border-border bg-surface px-4 py-3 pr-10 text-sm text-text transition-all duration-200 focus:border-brand focus:outline-none focus:ring-4 focus:ring-[var(--ring)] disabled:opacity-60;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237c7059' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 16px;
+  }
+
+  /* Badges ------------------------------------------------- */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide;
+  }
+  .badge-pending {
+    @apply bg-amber-500/15 text-amber-700 dark:text-amber-300;
+  }
+  .badge-approved,
+  .badge-paid,
+  .badge-verified {
+    @apply bg-emerald-500/15 text-emerald-700 dark:text-emerald-300;
+  }
+  .badge-completed {
+    @apply bg-sky-500/15 text-sky-700 dark:text-sky-300;
+  }
+  .badge-declined,
+  .badge-failed,
+  .badge-rejected {
+    @apply bg-rose-500/15 text-rose-700 dark:text-rose-300;
+  }
+  .badge-cancelled,
+  .badge-suspended {
+    @apply bg-stone-500/15 text-stone-600 dark:text-stone-300;
+  }
+  .badge-refunded {
+    @apply bg-violet-500/15 text-violet-700 dark:text-violet-300;
+  }
+  .badge-gold {
+    @apply bg-brand/15 text-brand-strong;
+  }
+
+  /* Layout helpers ---------------------------------------- */
+  .gradient-primary {
+    background-image: linear-gradient(135deg, #cc8c05, #eca611, #fdcb23);
+  }
+
+  .gradient-soft {
+    background-image: linear-gradient(135deg, #fffbd6, #fffeaf, #fff36a);
+  }
+
+  .glass-nav {
+    background: var(--nav-bg);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+  }
+
+  .divider-gold {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--border-strong) 20%,
+      var(--brand) 50%,
+      var(--border-strong) 80%,
+      transparent
+    );
+  }
+
+  .bg-grid {
+    background-image: linear-gradient(
+        to right,
+        var(--grid-line) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .bg-dots {
+    background-image: radial-gradient(var(--grid-line) 1.4px, transparent 1.4px);
+    background-size: 22px 22px;
+  }
+
+  .hero-panel {
+    background: var(--hero-panel);
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-2xl bg-surface-2;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.35),
+      transparent
+    );
+    animation: shimmer 1.4s infinite;
+  }
+  .dark .skeleton::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 243, 106, 0.06),
+      transparent
+    );
+  }
+
+  .table-wrap {
+    @apply w-full overflow-x-auto rounded-3xl border border-border bg-surface shadow-card;
+  }
+  .table-base {
+    @apply w-full min-w-[680px] border-collapse text-left text-sm;
+  }
+  .table-base thead th {
+    @apply border-b border-border bg-surface-2/60 px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted;
+  }
+  .table-base tbody td {
+    @apply border-b border-border/70 px-5 py-4 align-middle text-text-soft;
+  }
+  .table-base tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table-base tbody tr {
+    @apply transition-colors hover:bg-surface-2/40;
+  }
+}
+
+/* ------------------------------------------------------------
+   Utilities & animations
+   ------------------------------------------------------------ */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-float {
+    animation: float 7s ease-in-out infinite;
+  }
+  .animate-float-slow {
+    animation: float 11s ease-in-out infinite;
+  }
+  .animate-fade-up {
+    animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-fade-in {
+    animation: fadeIn 0.5s ease both;
+  }
+  .animate-scale-in {
+    animation: scaleIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .delay-1 {
+    animation-delay: 0.08s;
+  }
+  .delay-2 {
+    animation-delay: 0.16s;
+  }
+  .delay-3 {
+    animation-delay: 0.24s;
+  }
+  .delay-4 {
+    animation-delay: 0.32s;
+  }
+  .delay-5 {
+    animation-delay: 0.4s;
+  }
+  .delay-6 {
+    animation-delay: 0.5s;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Scroll-linked reveal. Browsers that do not support view timelines simply
+   show the content normally — nothing is hidden. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: fadeUp linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 26%;
+  }
+}
+
+/* Print styles: used by the payment receipt page. Everything marked
+   .print-hidden disappears and the paper becomes clean white. */
+@media print {
+  .print-hidden {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .print-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .print-sheet * {
+    color: #111111 !important;
+    border-color: #d4d4d4 !important;
+  }
+
+  @page {
+    margin: 16mm;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }
