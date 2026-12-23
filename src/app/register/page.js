@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
+  Camera,
   Check,
   Eye,
   EyeOff,
@@ -16,7 +17,8 @@ import {
 } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { GoogleButton } from "@/components/auth/GoogleButton";
-import { Field, Spinner } from "@/components/ui/Primitives";
+import { Avatar, Field, Spinner } from "@/components/ui/Primitives";
+import { useToast } from "@/components/providers/ToastProvider";
 import { signIn, signUp } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 import { validateRegisterForm } from "@/lib/validation";
@@ -65,6 +67,7 @@ function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = safeNextPath(searchParams.get("next"));
+  const { toast } = useToast();
 
   const initialRole = searchParams.get("role") === "doctor" ? "doctor" : "patient";
 
@@ -80,6 +83,8 @@ function RegisterForm() {
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [avatar, setAvatar] = useState({ preview: "", dataUrl: "" });
+  const [imageError, setImageError] = useState("");
 
   const strength = useMemo(() => scorePassword(values.password), [values.password]);
   const strengthMeta = STRENGTH_META[strength];
@@ -88,6 +93,41 @@ function RegisterForm() {
     setValues((previous) => ({ ...previous, [name]: value }));
     if (errors[name]) setErrors((previous) => ({ ...previous, [name]: "" }));
     if (formError) setFormError("");
+  };
+
+  // The upload API needs a signed-in JWT, so we keep the chosen photo as a
+  // local preview + data URL and upload it to ImgBB right after sign-up.
+  const handleAvatarChange = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setImageError("");
+
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setImageError("Please choose a JPG, PNG or WebP image.");
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setImageError("That image is larger than 2 MB. Please choose a smaller one.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") return;
+      setAvatar({ preview: reader.result, dataUrl: reader.result });
+    };
+    reader.onerror = () => {
+      setImageError("We could not read that file. Please try another one.");
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeAvatar = () => {
+    setAvatar({ preview: "", dataUrl: "" });
+    setImageError("");
   };
 
   const handleSubmit = async (event) => {
@@ -117,10 +157,35 @@ function RegisterForm() {
         return;
       }
 
-      // Save the chosen role (patient or doctor) in MongoDB once.
+      // Upload the optional profile photo to ImgBB through our backend.
+      // A session now exists, so apiFetch can attach the JWT.
+      let imageUrl = "";
+
+      if (avatar.dataUrl) {
+        try {
+          const upload = await apiFetch("/api/uploads/image", {
+            method: "POST",
+            body: JSON.stringify({ image: avatar.dataUrl }),
+          });
+
+          if (upload?.url) imageUrl = upload.url;
+        } catch (error) {
+          // An optional photo must never stop the account from being created.
+          toast(
+            error?.message ||
+              "Your photo could not be uploaded, but your account is ready.",
+            "info",
+          );
+        }
+      }
+
+      // Save the chosen role (patient or doctor) and photo in MongoDB once.
       await apiFetch("/api/users/sync", {
         method: "POST",
-        body: JSON.stringify({ requestedRole: role }),
+        body: JSON.stringify({
+          requestedRole: role,
+          ...(imageUrl ? { image: imageUrl } : {}),
+        }),
       });
 
       router.replace(nextPath || `/dashboard/${role}`);
@@ -226,6 +291,62 @@ function RegisterForm() {
         </div>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+          <div className="flex items-center gap-4">
+            <Avatar
+              name={values.name || "New user"}
+              image={avatar.preview}
+              size="lg"
+              className="!h-16 !w-16 !rounded-full"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="label">
+                Profile photo{" "}
+                <span className="font-medium normal-case tracking-normal text-muted">
+                  (optional)
+                </span>
+              </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <label
+                  htmlFor="register-avatar"
+                  className={`btn btn-outline btn-sm ${
+                    submitting ? "pointer-events-none opacity-60" : "cursor-pointer"
+                  }`}
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  {avatar.preview ? "Change photo" : "Add photo"}
+                </label>
+                <input
+                  id="register-avatar"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="sr-only"
+                  onChange={handleAvatarChange}
+                  disabled={submitting}
+                />
+                {avatar.preview && (
+                  <button
+                    type="button"
+                    onClick={removeAvatar}
+                    disabled={submitting}
+                    className="btn btn-ghost btn-sm"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+                JPG, PNG or WebP up to 2 MB. Uploaded to ImgBB when you create your
+                account.
+              </p>
+              {imageError && (
+                <p className="field-error mt-1.5" role="alert">
+                  <AlertCircle className="h-3.5 w-3.5" />
+                  {imageError}
+                </p>
+              )}
+            </div>
+          </div>
+
           <Field label="Full name" htmlFor="register-name" error={errors.name}>
             <div className="relative">
               <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
