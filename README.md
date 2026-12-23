@@ -2,7 +2,7 @@
 
 The frontend for **MediBook**, a doctor appointment booking platform. Built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4** and **Better Auth** (email/password + optional Google + JWT plugin). It provides a premium gold & ivory public website, a complete booking → Stripe payment → review journey, and separate **patient**, **doctor** and **admin** dashboards with dark and light modes.
 
-> Backend repository: **MediBook Server** (Express 5 + MongoDB + Stripe API) running on `http://localhost:5000`.
+> Backend repository: [MediBook Server](https://github.com/tanbeen-apurbo/medibook-server) (Express 5 + MongoDB + Stripe API) running on `http://localhost:5000`.
 > New to the stack? Read **[LEARNING_GUIDE.md](./LEARNING_GUIDE.md)** for concepts, a stage-by-stage build walkthrough (A–F), testing notes and interview Q&A.
 
 ---
