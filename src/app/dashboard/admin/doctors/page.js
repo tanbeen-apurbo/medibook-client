@@ -1,6 +1,12 @@
 import { Suspense } from "react";
 import { AdminDoctorsClient } from "./AdminDoctorsClient";
 
+// The dashboard shell loads the signed-in user in the browser before it
+// renders children, so this segment is intentionally client-rendered.
+// Opt it out of instant-navigation validation; prerendering and streaming
+// still work normally.
+export const instant = false;
+
 export const metadata = {
   title: "Manage doctors",
   description: "Review, verify and manage doctor profiles on MediBook.",

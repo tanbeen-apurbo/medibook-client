@@ -2,6 +2,10 @@ import { Spinner } from "@/components/ui/Primitives";
 
 // The dashboard shell automatically sends /dashboard to the right
 // workspace for the signed-in role (patient, doctor or admin).
+// That redirect happens in the browser, so opt this segment out of
+// instant-navigation validation.
+export const instant = false;
+
 export default function DashboardIndexPage() {
   return (
     <div className="grid place-items-center py-24">
