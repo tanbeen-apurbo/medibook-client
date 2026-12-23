@@ -197,7 +197,7 @@ export function DoctorDetailsClient() {
             <span className="truncate font-semibold text-text">Dr. {doctor.name}</span>
           </nav>
 
-          <div className="grid items-start gap-7 lg:grid-cols-[1.55fr_1fr]">
+          <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
             {/* ============================ LEFT COLUMN ============================ */}
             <div className="min-w-0 space-y-7">
               {/* Profile card */}
@@ -425,7 +425,7 @@ export function DoctorDetailsClient() {
             </div>
 
             {/* ============================ RIGHT COLUMN ============================ */}
-            <aside className="space-y-5 lg:sticky lg:top-24">
+            <aside className="min-w-0 space-y-5 lg:sticky lg:top-24">
               {/* Booking card */}
               <section className="card relative overflow-hidden p-5 animate-fade-up delay-1 sm:p-6">
                 <div
