@@ -115,7 +115,7 @@ The Express API must be running on `NEXT_PUBLIC_API_URL` (`http://localhost:5000
 4. For every call to the Express API, `src/lib/get-token-client.js` asks Better Auth for a short-lived **JWT** (`authClient.token()`). The token is kept **only in memory** for that request — it is never written to `localStorage` or `sessionStorage`.
 5. `src/lib/api.js` (`apiFetch`) adds `Authorization: Bearer <jwt>` and turns error responses into readable `ApiError`s. `publicFetch` is used for public endpoints.
 6. Express verifies the JWT independently using Better Auth's public keys (`/api/auth/jwks`), loads the user's role/status from MongoDB and enforces permissions. The frontend never decides what a user is allowed to do.
-7. **Route protection:** `src/proxy.js` checks the Better Auth session for `/dashboard/*`, `/book/*`, `/payment/success` and `/payment/receipt/*`. If missing, it redirects to `/login?next=<path>`; after login the user is returned to `next` (validated to be an internal path). The dashboard shell also redirects blocked accounts to `/blocked`.
+7. **Route protection:** `src/proxy.js` checks that the Better Auth session cookie is present for `/dashboard/*`, `/book/*`, `/payment/success` and `/payment/receipt/*`. If missing, it redirects to `/login?next=<path>`; after login the user is returned to `next` (validated to be an internal path). The proxy deliberately does not query MongoDB: it only gates the page shell, while the API (JWT + database lookup) rejects stale/forged cookies with 401 and the dashboard shell then sends the visitor to `/login`. The dashboard shell also redirects blocked accounts to `/blocked`.
 
 ### Why is the JWT only in memory?
 
@@ -199,6 +199,7 @@ src/
 - Dev smoke checks: public pages return 200; protected pages return 307 to `/login?next=...` when signed out. All 14 dashboard URLs return 200 for a signed-in user, and `next dev` prints zero `instant-unrendered-segment` warnings.
 - The full API journey (93 assertions) was exercised against the live backend, including Stripe Checkout session creation, verification and admin refund.
 - Registration photo flow: `/api/uploads/image` requires a JWT and rejects non-PNG/JPG/WebP payloads with 400. ImgBB returned `502`/`code 103` ("You have been forbidden to use this website") for the current key during testing, so the UI treats the photo as optional and still completes registration with a toast.
+- **Vercel serverless fix:** on Vercel, authenticated visits to `/dashboard*`, `/book/*` and `/payment/success` returned `500 Internal Server Error`. Runtime logs showed `MongoTopologyClosedError: Topology is closed` from the proxy: it imported Better Auth, which opened a `MongoClient` inside the proxy's serverless handler and reused it after the runtime had closed the connection. `src/proxy.js` now checks only for the Better Auth session cookie (`__Secure-better-auth.session_token` / `better-auth.session_token`) without touching MongoDB; the Express API still validates every request, and the dashboard shell redirects on 401.
 
 ---
 
