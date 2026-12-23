@@ -10,7 +10,6 @@ import {
   EyeOff,
   LockKeyhole,
   Mail,
-  ShieldCheck,
 } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { GoogleButton } from "@/components/auth/GoogleButton";
@@ -18,12 +17,6 @@ import { Field, Spinner } from "@/components/ui/Primitives";
 import { signIn, signOut } from "@/lib/auth-client";
 import { apiFetch, ApiError } from "@/lib/api";
 import { validateLoginForm } from "@/lib/validation";
-
-const DEMO_ACCOUNTS = [
-  { label: "Patient", email: "patient@medibook.com" },
-  { label: "Doctor", email: "sarah.mitchell@medibook.com" },
-  { label: "Admin", email: "admin@medibook.com" },
-];
 
 function safeNextPath(value) {
   if (!value) return null;
@@ -111,12 +104,6 @@ function LoginForm() {
       setGoogleLoading(false);
       setFormError("Google sign-in could not be started. Please try again.");
     }
-  };
-
-  const fillDemo = (email) => {
-    setValues({ email, password: "MediBook@123" });
-    setErrors({});
-    setFormError("");
   };
 
   return (
@@ -229,32 +216,6 @@ function LoginForm() {
             Create an account
           </Link>
         </p>
-
-        {/* Demo accounts for quick reviewer testing */}
-        <div className="mt-8 rounded-2xl border border-dashed border-border-strong bg-surface-2/50 p-4">
-          <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
-            <ShieldCheck className="h-3.5 w-3.5 text-brand-strong" />
-            Explore with a demo account
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {DEMO_ACCOUNTS.map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                onClick={() => fillDemo(account.email)}
-                className="cursor-pointer rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-soft transition-all hover:-translate-y-0.5 hover:border-brand hover:text-brand-strong"
-              >
-                {account.label}
-              </button>
-            ))}
-          </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-muted">
-            Fills the form with a seeded demo account. Password:{" "}
-            <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-text">
-              MediBook@123
-            </code>
-          </p>
-        </div>
       </div>
     </AuthShell>
   );
