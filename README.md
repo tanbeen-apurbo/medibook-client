@@ -25,7 +25,7 @@ The frontend for **MediBook**, a doctor appointment booking platform. Built with
 - **Doctor profile** (`/doctors/[id]`): bio, qualifications, experience, fee, rating, 14-day working calendar, per-day availability, reviews and star distribution.
 - **Booking** (`/book/[doctorId]`): choose an available day, pick a free slot, describe the reason, confirm; then pay via Stripe Checkout.
 - **Payment pages**: success (server-verified), cancel, printable receipt (`/payment/receipt/[id]`).
-- Login / Register (email + password with validation, optional Google button), `/blocked` page.
+- Login / Register (email + password with validation, optional Google button, `/blocked` page). Registration includes a patient/doctor choice and an optional **profile photo** (JPG/PNG/WebP, max 2 MB) previewed locally, uploaded to ImgBB after sign-up and saved to `user.image` through `/api/users/sync`. The sign-in page has no demo quick-fill panel; demo credentials are documented above.
 
 ### Patient dashboard
 - Overview with real stats, next appointment, recent activity and notifications.
@@ -187,6 +187,7 @@ src/
 - **`cacheComponents: true` rules we follow:**
   - Client Components calling `useParams()` / `useSearchParams()` are wrapped in `<Suspense>` — usually by a small Server Component `page.js` that also exports `metadata` (see `doctors/[id]`, `book/[doctorId]`, `payment/receipt/[id]`; login/register wrap their inner form in Suspense in the same file).
   - Components rendered during prerender avoid `new Date()` / `Math.random()`; the footer shows timeless text instead of a dynamic year.
+- **`instant = false` dashboard wrappers (Next.js 16.3+ instant-navigation validation):** `DashboardShell` is a Client Component that shows a spinner while it loads `/api/users/me`, so it does not render `{children}` during prerender. With `cacheComponents: true`, `next dev` then reported `Could not validate that a segment in your UI has instant navigation` for every dashboard page. Each dashboard route now has a Server Component `page.js` with `export const instant = false` that renders a sibling Client Component (`PatientOverviewClient.jsx`, `AdminUsersClient.jsx`, `AdminDoctorsClient.jsx`, …). `instant` cannot be exported from a `'use client'` file; this is the pattern Next.js documents for Client Component pages. Validation remains enabled app-wide and all dashboard routes still prerender (shown as `○` in build output).
 - **React Compiler lint rules:** Next 16.5 ships new rules (`react-hooks/set-state-in-effect`, `react-hooks/refs`, `react-hooks/use-memo`, `react-hooks/immutability`) that flag common beginner-friendly patterns used here (loading data in effects, syncing form state from fetched data, keeping latest values in refs). `eslint.config.mjs` lowers those four to `"warn"` with an explanatory comment. Result: **0 errors, 22 warnings**, build passes.
 
 ---
@@ -195,8 +196,9 @@ src/
 
 - `npm run lint` → 0 errors, 22 warnings.
 - `npm run build` → success (Next.js 16.5.3, Turbopack). Prerender output: static pages (`/`, `/doctors`, `/login`, `/register`, `/blocked`, `/payment/cancel`, dashboards shells), partial prerender (`/book/[doctorId]`, `/doctors/[id]`, `/payment/receipt/[id]`), dynamic (`/api/auth/[...all]`), plus the proxy.
-- Dev smoke checks: public pages return 200; protected pages return 307 to `/login?next=...` when signed out.
+- Dev smoke checks: public pages return 200; protected pages return 307 to `/login?next=...` when signed out. All 14 dashboard URLs return 200 for a signed-in user, and `next dev` prints zero `instant-unrendered-segment` warnings.
 - The full API journey (93 assertions) was exercised against the live backend, including Stripe Checkout session creation, verification and admin refund.
+- Registration photo flow: `/api/uploads/image` requires a JWT and rejects non-PNG/JPG/WebP payloads with 400. ImgBB returned `502`/`code 103` ("You have been forbidden to use this website") for the current key during testing, so the UI treats the photo as optional and still completes registration with a toast.
 
 ---
 
